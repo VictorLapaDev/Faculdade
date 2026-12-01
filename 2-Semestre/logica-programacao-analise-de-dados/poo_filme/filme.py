@@ -38,9 +38,12 @@ class Filme:
             raise ValueError("O filme precisa possuir pelo menos um gênero.")
         
         lista_valida = []
-        for item in lista: # Se for uma lista, valida item por item e salva em outra lista
+        generos_vistos = []
+        for item in lista:
             texto_valido = self._validar_string(item, atributo)
-            lista_valida.append(texto_valido)
+            if texto_valido.lower() not in generos_vistos:
+                lista_valida.append(texto_valido)
+                generos_vistos.append(texto_valido.lower())
         return lista_valida
     #=========================================================================================#
     # Propriedades de leitura (@property)

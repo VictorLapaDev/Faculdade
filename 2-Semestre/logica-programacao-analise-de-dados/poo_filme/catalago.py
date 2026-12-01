@@ -30,11 +30,19 @@ class Catalogo:
                 print(f"{i} - {filme}")
         
     def filtrar_por_titulo(self, termo):
-        termo = self._normalizar(termo)
+        if termo is None:
+            raise ValueError("É necessário procurar por algum termo")
+        termo = self._normalizar(str(termo))
+        if termo == "":
+            raise ValueError("É necessário procurar por algum termo")
         return [filme for filme in self.filmes if termo in self._normalizar(filme.titulo)]
     
     def filtrar_por_diretor(self, termo):
-        termo = self._normalizar(termo)
+        if termo is None:
+            raise ValueError("É necessário procurar por algum termo")
+        termo = self._normalizar(str(termo))
+        if termo == "":
+            raise ValueError("É necessário procurar por algum termo")
         return [filme for filme in self.filmes if termo in self._normalizar(filme.diretor)]
     
     def filtrar_por_ano(self, termo):
@@ -47,7 +55,7 @@ class Catalogo:
     def filtrar_por_duracao(self, minimo, maximo): # em minutos
         if type(minimo) is not int or type(maximo) is not int:
             raise ValueError("Insira um valor numérico")
-        if minimo >= 0 and maximo >= 0 and minimo < maximo:
+        if minimo > 0 and maximo > 0 and minimo <= maximo:
             return [filme for filme in self.filmes if minimo <= filme.duracao <= maximo]
         raise ValueError("Insira um valor válido")
     
@@ -79,6 +87,8 @@ class Catalogo:
                 print(filme)
             
     def listar_avaliacoes(self, filme):
+        if not isinstance(filme, Filme):
+            raise TypeError("É necessário informar um objeto do tipo filme.")
         if filme not in self.filmes:
             print("Filme não cadastrado no catálogo!")
             return False
@@ -94,6 +104,9 @@ class Catalogo:
     
     
     def listar_filmes_detalhado(self):
+        if not self.filmes:
+            return print("Nenhum filme cadastrado no catálogo")
+            
         for i, filme in enumerate(self.filmes):
             media = self.media_avaliacao[filme]
             media = f"{media}/10" if media is not None else "Sem avaliações"
@@ -165,6 +178,8 @@ class Catalogo:
                     
         
     def remover_filme(self, filme):
+        if not isinstance(filme, Filme):
+            raise TypeError("É necessário informar um objeto do tipo filme.")
         # Verifica se existe no catalago
         if filme not in self.filmes:
             print("Filme não cadastrado no catálogo!")
@@ -188,6 +203,8 @@ class Catalogo:
         
         
     def reproduzir(self, filme):
+        if not isinstance(filme, Filme):
+            raise TypeError("É necessário informar um objeto do tipo filme.")
         if filme not in self.filmes:
             print("Filme não cadastrado no catálogo!")
             return False   
@@ -214,6 +231,8 @@ class Catalogo:
     
     
     def favoritar(self, filme):
+        if not isinstance(filme, Filme):
+            raise TypeError("É necessário informar um objeto do tipo filme.")
         if filme not in self.filmes:
             print("Filme não cadastrado no catálogo!")
             return False
@@ -227,6 +246,8 @@ class Catalogo:
         
         
     def desfavoritar(self, filme):
+        if not isinstance(filme, Filme):
+            raise TypeError("É necessário informar um objeto do tipo filme.")
         if filme not in self.filmes:
             print("Filme não cadastrado no catálogo!")
             return False
@@ -251,6 +272,8 @@ class Catalogo:
         
         
     def avaliar(self, filme, *notas,):
+        if not isinstance(filme, Filme):
+            raise TypeError("É necessário informar um objeto do tipo filme.")
         if filme not in self.filmes:
             print("Filme não cadastrado no catálogo!")
             return False

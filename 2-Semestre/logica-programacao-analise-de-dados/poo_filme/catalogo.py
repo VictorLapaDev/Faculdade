@@ -122,8 +122,8 @@ class Catalogo:
         
         media = self.media_avaliacao[filme]
         media = f"{media}/10" if media is not None else "Sem avaliações"
-        fav_str = "Favorito" if filme in self.favoritos else ""
-        print(f"{filme} | Avaliação: {media} | Reproduções: {self.reproducoes[filme]} {fav_str}")
+        fav_str = "⭐ Favorito" if filme in self.favoritos else ""
+        print(f"{filme} | Avaliação: {media} | Reproduções: {self.reproducoes[filme]} | {fav_str}")
         return True
     #==========================================================
     # Métodos 

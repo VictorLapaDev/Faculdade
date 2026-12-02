@@ -1,5 +1,5 @@
 from filme import Filme
-
+import csv
 class Catalogo:
     def __init__(self):
         #==========================================================
@@ -26,7 +26,7 @@ class Catalogo:
         if not self.filmes:
             print("Nenhum filme cadastrado no catálogo")
         else:
-            for i, filme in enumerate(self.filmes):
+            for i, filme in enumerate(self.filmes, start = 1):
                 print(f"{i} - {filme}")
         
     def filtrar_por_titulo(self, termo):
@@ -95,7 +95,7 @@ class Catalogo:
         notas = self.avaliacoes[filme]
         media = self.media_avaliacao[filme]    
         if not notas:
-            print("O filme ainda não possui avaliações")
+            print(f"{filme.titulo} ainda não possui avaliações")
         else:
             print(f"Filme: {filme.titulo}")
             print(f"Notas registradas({len(notas)}): {notas}")
@@ -107,11 +107,11 @@ class Catalogo:
         if not self.filmes:
             return print("Nenhum filme cadastrado no catálogo")
             
-        for i, filme in enumerate(self.filmes):
+        for i, filme in enumerate(self.filmes, start = 1):
             media = self.media_avaliacao[filme]
             media = f"{media}/10" if media is not None else "Sem avaliações"
-            fav_str = "Favorito" if filme in self.favoritos else ""
-            print(f"{i} - {filme} | Avaliação: {media} | Reproduções: {self.reproducoes[filme]} {fav_str}")
+            fav_str = "⭐ Favorito" if filme in self.favoritos else ""
+            print(f"{i} - {filme} | Avaliação: {media} | Reproduções: {self.reproducoes[filme]} | {fav_str}")
             
     def mostrar_filme_detalhado(self, filme):
         if not isinstance(filme, Filme):
@@ -289,3 +289,66 @@ class Catalogo:
         self.avaliacoes[filme].extend(notas_validadas) # Extend soma a lista já existente
         self.gerar_media_avaliacao(filme)
         return True
+    
+       #============================================================
+   
+   # Exportar
+
+    def exportar_csv(self, caminho):
+       with open(caminho, "w", encoding="utf-8", newline= "") as arquivo:
+           escrever = csv.writer(arquivo)
+           cabecalho = ['titulo', 'diretor', 'genero', 'ano', 'duracao', 'avaliacoes', 'media_avaliacoes', 'reproducoes', 'favorita']
+           escrever.writerow(cabecalho)
+           
+           for filme in self.filmes:
+               # Salvando variaveis fora da classe filme
+                if filme in self.favoritos:
+                   favorito = 1
+                else:
+                    favorito = 0
+                reproducoes = self.reproducoes[filme]
+                avaliacao_str = ";".join(str(n) for n in self.avaliacoes[filme]) # percorre cada item em avaliacao e transforma em uma só string adicionando ;
+                genero_str = ";".join(filme.genero)
+                media = self.media_avaliacao[filme]
+                
+                dados = [
+                    filme.titulo,
+                    filme.diretor,
+                    genero_str,
+                    filme.ano,
+                    filme.duracao,
+                    avaliacao_str,
+                    media,
+                    reproducoes,
+                    favorito
+                ]
+                escrever.writerow(dados)
+                
+       print("Catálago exportado com sucesso!")
+
+    def importar_csv(self, caminho):
+        with open(caminho, 'r', encoding= 'utf-8', newline= '') as arquivo:
+            ler = csv.DictReader(arquivo)
+            
+            for linha in ler:
+                titulo = linha['titulo']
+                diretor = linha['diretor']
+                genero = linha['genero'].split(";")
+                ano = int(linha['ano'])
+                duracao = int(linha['duracao'])
+                avaliacao = linha.get("avaliacoes", "").strip() # Tira todos os espaços vazios(deixa os ;)
+                reproducoes = int(linha.get("reproducoes", 0))
+                favorita = int(linha.get("favorita", 0))
+                # Não passo a media de avaliacao pq o avaliar gera ela
+                
+                filme = Filme(titulo, diretor, genero, ano, duracao)
+                adicionar = self.adicionar_filme(filme)
+                
+                if adicionar is not False:
+                    if avaliacao:
+                        notas = [int(nota) for nota in avaliacao.split(";")] # Remove os % e firma em uma lista de novo como inteiro
+                        self.avaliar(filme, *notas)
+                    self.reproducoes[filme] = reproducoes
+                    if favorita == 1:
+                        self.favoritar(filme)
+        print("Importação concluida!")

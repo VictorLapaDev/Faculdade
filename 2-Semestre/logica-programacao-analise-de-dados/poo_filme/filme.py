@@ -135,13 +135,33 @@ class Filme:
 
 
 
-    def remover_genero(self, genero):
-        genero_valido = self._validar_string(genero, 'genero')
-        if genero_valido not in self._genero:
-            raise ValueError(f"O genêro {genero_valido} não está cadastrado no filme!")
-        if len(self._genero) == 1:
+    def remover_genero(self, *generos):
+        if len(generos) == 0:
+            raise ValueError("Informe pelo menos um gênero para remover.")
+        
+        if len(generos) == 1 and isinstance(generos[0], list): # Verifica se foi adicionado uma lista ao invés de usar args
+            generos = generos[0] # novos generos agora vira a lista de generos
+            if len(generos) == 0:
+                raise ValueError("A lista de gêneros não pode estar vazia.")
+            
+        generos_lower = [genero.lower() for genero in self._genero]
+        para_remover = []
+
+        for genero_atual in generos:
+            genero_valido = self._validar_string(genero_atual, 'genero')
+            if genero_valido.lower() not in generos_lower:
+                raise ValueError(f"O gênero '{genero_valido}' não está cadastrado no filme!")
+            
+            item_original = self._genero[generos_lower.index(genero_valido.lower())]
+            if item_original not in para_remover:
+                para_remover.append(item_original)
+
+        if len(self._genero) - len(para_remover) < 1:
             raise ValueError("O filme precisa possuir pelo menos um gênero!")
-        self._genero.remove(genero_valido)
+
+        for genero in para_remover:
+            self._genero.remove(genero)
+        
         
         
     def adicionar_genero(self, *novos_genero):
